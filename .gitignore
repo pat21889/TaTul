@@ -1,0 +1,68 @@
+# ---------------------------------------------------------------
+# STM32CubeIDE / Eclipse
+# ---------------------------------------------------------------
+# Workspace metadata (machine-specific, large, changes constantly)
+.metadata/
+RemoteSystemsTempFiles/
+
+# Build output
+**/Debug/
+**/Release/
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.o
+*.d
+*.su
+*.cyclo
+*.a
+*.launch
+
+# Per-machine IDE settings (keep only the CubeIDE project prefs)
+**/.settings/*
+!**/.settings/stm32cubeide.project.prefs
+
+# Keep these (do NOT ignore): .project .cproject .mxproject *.ioc
+# Core/  Drivers/  *.ld
+
+# ---------------------------------------------------------------
+# ESP32-S3 (Arduino IDE / PlatformIO / ESP-IDF)
+# ---------------------------------------------------------------
+.pio/
+.vscode/
+build/
+managed_components/
+sdkconfig.old
+
+# ---------------------------------------------------------------
+# Secrets: WiFi password, NETPIE / Firebase keys. NEVER commit these.
+# Put them in secrets.h and commit a secrets.example.h instead.
+# ---------------------------------------------------------------
+secrets.h
+**/secrets.h
+.env
+*.env
+credentials.json
+google-services.json
+serviceAccountKey*.json
+
+# ---------------------------------------------------------------
+# Dashboard / web (if you build one)
+# ---------------------------------------------------------------
+node_modules/
+dist/
+.firebase/
+
+# ---------------------------------------------------------------
+# OS / editor junk
+# ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+*.log
+*.tmp
+.idea/
