@@ -34,6 +34,11 @@ void setup() {
 }
 
 void loop() {
+  // Self-test: anything you type in the Serial Monitor is sent out on the STM32 UART.
+  // With GPIO17 jumpered to GPIO18 (STM32 not connected) it comes straight back as "STM32: ...".
+  // Set the Serial Monitor line ending to "Newline".
+  while (Serial.available()) Serial1.write(Serial.read());
+
   while (Serial1.available()) {
     char c = (char)Serial1.read();
     if (c == '\r') continue;
