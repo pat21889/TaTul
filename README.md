@@ -181,6 +181,26 @@ ESP32-S3: ถ้าเสียบสายที่พอร์ต USB ขอ�
 
 ถ้า LED ในตัวบอร์ดไม่ติด ให้ต่อ LED ภายนอกอนุกรมกับตัวต้านทาน 220Ω แล้วแก้ `LED_PIN` ในโค้ด
 
+## Deploy ขึ้น GitHub Pages (ให้ทุกคนเปิดได้)
+
+workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) จะ deploy โฟลเดอร์ `web/`
+ทุกครั้งที่มีการ push ไฟล์ใน `web/` เข้า `main` (หรือกด **Run workflow** เองในแท็บ Actions)
+และสร้าง `config.js` จาก repo secrets ให้ตอน deploy โดยไม่ต้อง commit token
+
+ตั้งค่าครั้งแรก (ต้องเป็น admin ของ repo)
+
+1. **Settings → Secrets and variables → Actions → New repository secret** เพิ่ม 2 ตัว
+   - `NETPIE_CLIENT_ID` = Client ID ของ device "web"
+   - `NETPIE_TOKEN` = Token ของ device "web"
+2. **Settings → Pages → Build and deployment → Source** เลือก **GitHub Actions**
+3. push เข้า `main` หรือกด Run workflow แล้วรอให้ job เสร็จ
+
+หน้าเว็บจะอยู่ที่ `https://pat21889.github.io/TaTul/` ถ้ายังไม่ได้ตั้ง secrets หน้าเว็บจะขึ้นโหมด MOCK
+
+> **คำเตือน:** token ถูกฝังใน `config.js` ที่เบราว์เซอร์โหลด ใครเปิด DevTools ก็เห็นได้
+> และใช้อ่าน shadow / สั่ง LED ได้ ให้ใช้ token ของ device "web" เท่านั้น (ห้ามใช้ของบอร์ด)
+> ถ้าสงสัยว่าโดนใช้ผิด ให้สร้าง token ใหม่ใน NETPIE Portal แล้วอัปเดต secret และ Run workflow ใหม่
+
 ## แก้ปัญหา
 
 **Console ขึ้น HTTP 401 / 403 และหน้าเว็บขึ้น "เชื่อมต่อ NETPIE ไม่ได้"**

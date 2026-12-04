@@ -1,0 +1,61 @@
+name: Deploy dashboard to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # สร้าง web/config.js จาก repo secrets (ไฟล์นี้ไม่อยู่ใน git)
+      # ถ้ายังไม่ได้ตั้ง secrets จะข้ามไป และหน้าเว็บจะทำงานในโหมด MOCK
+      - name: Generate config.js
+        env:
+          NETPIE_CLIENT_ID: ${{ secrets.NETPIE_CLIENT_ID }}
+          NETPIE_TOKEN: ${{ secrets.NETPIE_TOKEN }}
+        run: |
+          if [ -z "$NETPIE_CLIENT_ID" ] || [ -z "$NETPIE_TOKEN" ]; then
+            echo "::warning::NETPIE_CLIENT_ID / NETPIE_TOKEN not set, deploying in MOCK mode"
+            exit 0
+          fi
+          node -e '
+            const cfg = {
+              clientId: process.env.NETPIE_CLIENT_ID,
+              token: process.env.NETPIE_TOKEN,
+              boardAlias: "esp32",
+              ledTopic: "led",
+              pollMs: 2000,
+              staleAfterSec: 30,
+              mock: false,
+            };
+            require("fs").writeFileSync("web/config.js",
+              "window.NETPIE_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n");
+          '
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
