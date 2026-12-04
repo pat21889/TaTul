@@ -49,15 +49,6 @@ google-services.json
 serviceAccountKey*.json
 
 # ---------------------------------------------------------------
-# Dashboard / web (if you build one)
-# ---------------------------------------------------------------
-# มี clientId/token ของ NETPIE และ repo นี้เป็น public
-web/config.js
-node_modules/
-dist/
-.firebase/
-
-# ---------------------------------------------------------------
 # OS / editor junk
 # ---------------------------------------------------------------
 .DS_Store
