@@ -27,16 +27,20 @@ String   state = "NORMAL";     // NORMAL / SUSPECT / ALERT (same names as the ST
 String   lastEvent = "BOOT";
 uint32_t uptimeS = 0;          // STM32 uptime from its heartbeat
 uint32_t fallCount = 0;
+int32_t  accelMg = 0, gyroDps = 0;   // peak values from the last TEL line
+uint32_t kyHits = 0;           // KY-002 hits in the last interval
+uint32_t lastTelMs = 0;
 uint32_t lastWifiTry = 0, lastMqttTry = 0;
 bool     pending = true;       // something has not been published yet
 
 // Send the current status to the NETPIE "shadow" (the device's stored data).
 void publishShadow() {
   if (!mqtt.connected()) { pending = true; return; }
-  char msg[200];
+  char msg[220];
   snprintf(msg, sizeof msg,
-           "{\"data\":{\"state\":\"%s\",\"last_event\":\"%s\",\"uptime_s\":%lu,\"fall_count\":%lu,\"wifi_rssi\":%d}}",
-           state.c_str(), lastEvent.c_str(), (unsigned long)uptimeS, (unsigned long)fallCount, WiFi.RSSI());
+           "{\"data\":{\"state\":\"%s\",\"last_event\":\"%s\",\"uptime_s\":%lu,\"fall_count\":%lu,\"wifi_rssi\":%d,\"accel_mg\":%ld,\"gyro_dps\":%ld,\"ky_hits\":%lu}}",
+           state.c_str(), lastEvent.c_str(), (unsigned long)uptimeS, (unsigned long)fallCount, WiFi.RSSI(),
+           (long)accelMg, (long)gyroDps, (unsigned long)kyHits);
   if (mqtt.publish("@shadow/data/update", msg)) {
     Serial.print("-> NETPIE: ");
     Serial.println(msg);
@@ -68,7 +72,14 @@ void handleLine(String l) {
       state = l.substring(3, c);
       uptimeS = (uint32_t)l.substring(c + 1).toInt();
     }
-    publishShadow();                     // heartbeat: refreshes the cloud every 5 s
+    if (millis() - lastTelMs > 3000) publishShadow();   // TEL already refreshes the cloud once a second
+  } else if (l.startsWith("TEL,")) {
+    long a = 0, g = 0, k = 0;
+    if (sscanf(l.c_str() + 4, "%ld,%ld,%ld", &a, &g, &k) == 3) {
+      accelMg = a; gyroDps = g; kyHits = (uint32_t)k;
+      lastTelMs = millis();
+      publishShadow();
+    }
   }
 }
 

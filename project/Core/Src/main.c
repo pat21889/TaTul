@@ -48,8 +48,9 @@ typedef enum { DET_WATCH = 0, DET_SETTLE } det_t;
 #define STILL_ACC_MG     200     /* still: total acceleration within 1 g +/- this      */
 #define STILL_GYRO_DPS   40      /* still: rotation rate below this                    */
 #define COUNTDOWN_MS     10000   /* time the elder has to press "I'm OK"               */
-#define HEARTBEAT_MS     5000    /* HB line to the ESP32                               */
+#define HEARTBEAT_MS     1000    /* HB line to the ESP32                               */
 #define TELEMETRY_MS     200     /* console status line, 0 = off                       */
+#define TEL_SEND_MS      1000    /* TEL line (peak values) to the ESP32, 0 = off      */
 
 #define MPU_ADDR         (0x68 << 1)
 #define KY_WIN_SAMPLES   (KY_WINDOW_MS / SAMPLE_MS)
@@ -81,6 +82,8 @@ static uint32_t hist_idx = 0;
 static uint8_t  mpu_ok = 0;
 static int32_t  last_a2 = 0, last_g2 = 0;   /* for the console line */
 static uint32_t last_win = 0;
+static int32_t  peak_a2 = 0, peak_g2 = 0;   /* peaks since the last TEL line */
+static uint32_t tel_hits_prev = 0;
 
 static det_t    det_phase = DET_WATCH;
 static uint32_t t_rot = 0, t_imp = 0, still_ms = 0;
@@ -117,9 +120,12 @@ static uint32_t isqrt32(uint32_t x) {       /* integer square root (no libm need
 }
 
 /* ---- one text line to the ESP32 on USART6, echoed on the console ---- */
-static void send_line(const char *s) {
+static void send_raw(const char *s) {          /* to the ESP32 only, no console echo */
   HAL_UART_Transmit(&huart6, (uint8_t*)s, strlen(s), 50);
   HAL_UART_Transmit(&huart6, (uint8_t*)"\n", 1, 50);
+}
+static void send_line(const char *s) {         /* to the ESP32, echoed on the console */
+  send_raw(s);
   printf("[%lu] -> %s\r\n", (unsigned long)HAL_GetTick(), s);
 }
 
@@ -245,7 +251,7 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  uint32_t t_sample = 0, t_led = 0, t_hb = 0, t_tel = 0, t_mpu_retry = 0;
+  uint32_t t_sample = 0, t_led = 0, t_hb = 0, t_tel = 0, t_tel_send = 0, t_mpu_retry = 0;
   GPIO_PinState k_last = GPIO_PIN_SET, b_last = GPIO_PIN_SET;   /* both buttons: pressed = LOW */
   uint32_t k_t = 0, b_t = 0;
   while (1)
@@ -277,6 +283,8 @@ int main(void)
           hist[hist_idx] = hits;
           hist_idx = (hist_idx + 1) % HIST_N;
           last_a2 = a2; last_g2 = g2;
+          if (a2 > peak_a2) peak_a2 = a2;
+          if (g2 > peak_g2) peak_g2 = g2;
           if (state == ST_NORMAL && detector_step(now, a2, g2, last_win)) fall = 1;
         }
       }
@@ -312,6 +320,20 @@ int main(void)
       snprintf(hb, sizeof hb, "HB,%s,%lu", state_names[state], (unsigned long)(now / 1000));
       send_line(hb);
     }
+
+#if TEL_SEND_MS
+    /* ---- sensor values to the ESP32: peaks since the last TEL line ---- */
+    if ((now - t_tel_send) >= TEL_SEND_MS) {
+      char tl[40];
+      t_tel_send = now;
+      snprintf(tl, sizeof tl, "TEL,%lu,%lu,%lu",
+               (unsigned long)isqrt32((uint32_t)peak_a2), (unsigned long)isqrt32((uint32_t)peak_g2),
+               (unsigned long)(ky_hits - tel_hits_prev));
+      tel_hits_prev = ky_hits;
+      peak_a2 = 0; peak_g2 = 0;
+      send_raw(tl);
+    }
+#endif
 
 #if TELEMETRY_MS
     if ((now - t_tel) >= TELEMETRY_MS) {
