@@ -9,56 +9,183 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>TaTul Dashboard</h1>
-    <div class="conn" role="status" aria-live="polite">
-      <span id="conn-dot" class="dot"></span>
-      <span id="conn-text">กำลังเชื่อมต่อ...</span>
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="logo">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+        </span>
+        <div>
+          <h1>TaTul Dashboard</h1>
+          <p class="brand-sub">ESP32 · NETPIE 2020</p>
+        </div>
+      </div>
+      <div class="conn" role="status" aria-live="polite">
+        <span id="conn-dot" class="dot"></span>
+        <span id="conn-text">กำลังเชื่อมต่อ...</span>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="grid metrics">
-      <div class="card metric">
-        <h2>อุณหภูมิ</h2>
-        <p class="value"><span id="temp">-</span><span class="unit">°C</span></p>
-      </div>
-      <div class="card metric">
-        <h2>ความชื้น</h2>
-        <p class="value"><span id="hum">-</span><span class="unit">%</span></p>
-      </div>
-      <div class="card metric">
-        <h2>แสง (ADC)</h2>
-        <p class="value"><span id="light">-</span><span class="unit">/4095</span></p>
-      </div>
+  <main class="wrap">
+    <!-- แถว 1: ค่าปัจจุบันของเซนเซอร์ -->
+    <section class="tiles">
+      <article class="card">
+        <header class="card-head">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></span>
+          <div class="head-text"><h2>ความเร่ง</h2><p class="head-sub">MPU6050 · m/s²</p></div>
+        </header>
+        <div class="axes">
+          <div class="axis-row" style="--c: var(--series-1)">
+            <span class="axis-key"><i class="key"></i>X</span>
+            <span class="meter"><span id="ax-bar" class="meter-fill"></span></span>
+            <span id="ax" class="axis-val">-</span>
+          </div>
+          <div class="axis-row" style="--c: var(--series-2)">
+            <span class="axis-key"><i class="key"></i>Y</span>
+            <span class="meter"><span id="ay-bar" class="meter-fill"></span></span>
+            <span id="ay" class="axis-val">-</span>
+          </div>
+          <div class="axis-row" style="--c: var(--series-3)">
+            <span class="axis-key"><i class="key"></i>Z</span>
+            <span class="meter"><span id="az-bar" class="meter-fill"></span></span>
+            <span id="az" class="axis-val">-</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></span>
+          <div class="head-text"><h2>ไจโร</h2><p class="head-sub">MPU6050 · °/s</p></div>
+        </header>
+        <div class="axes">
+          <div class="axis-row" style="--c: var(--series-1)">
+            <span class="axis-key"><i class="key"></i>X</span>
+            <span class="meter"><span id="gx-bar" class="meter-fill"></span></span>
+            <span id="gx" class="axis-val">-</span>
+          </div>
+          <div class="axis-row" style="--c: var(--series-2)">
+            <span class="axis-key"><i class="key"></i>Y</span>
+            <span class="meter"><span id="gy-bar" class="meter-fill"></span></span>
+            <span id="gy" class="axis-val">-</span>
+          </div>
+          <div class="axis-row" style="--c: var(--series-3)">
+            <span class="axis-key"><i class="key"></i>Z</span>
+            <span class="meter"><span id="gz-bar" class="meter-fill"></span></span>
+            <span id="gz" class="axis-val">-</span>
+          </div>
+        </div>
+      </article>
+
+      <article id="vib-card" class="card event vib">
+        <header class="card-head">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8v8M20 8v8"/></svg></span>
+          <div class="head-text"><h2>การสั่น</h2><p class="head-sub">KY-002</p></div>
+        </header>
+        <p class="state"><span class="state-dot"></span><span id="vib">-</span></p>
+        <div id="vib-strip" class="strip" aria-hidden="true"></div>
+        <p class="strip-foot"><span>30 รอบล่าสุด</span><span>สั่นล่าสุด <span id="vib-last">-</span></span></p>
+      </article>
+
+      <article id="btn-card" class="card event btn-state">
+        <header class="card-head">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+          <div class="head-text"><h2>ปุ่ม</h2><p class="head-sub">KY-004</p></div>
+        </header>
+        <p class="state"><span class="state-dot"></span><span id="btn">-</span></p>
+        <div id="btn-strip" class="strip" aria-hidden="true"></div>
+        <p class="strip-foot"><span>30 รอบล่าสุด</span><span>กดล่าสุด <span id="btn-last">-</span></span></p>
+      </article>
     </section>
 
-    <section class="card">
-      <h2>อุณหภูมิ 60 จุดล่าสุด (°C)</h2>
-      <canvas id="chart"></canvas>
+    <!-- แถว 2: กราฟความเร่ง + ความเอียง -->
+    <section class="row-main">
+      <article class="card">
+        <header class="card-head head-wrap">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+          <div class="head-text"><h2>ความเร่ง 60 จุดล่าสุด</h2><p class="head-sub">MPU6050 · m/s²</p></div>
+          <div class="legend" aria-hidden="true">
+            <span style="--c: var(--series-1)"><i class="key"></i>X</span>
+            <span style="--c: var(--series-2)"><i class="key"></i>Y</span>
+            <span style="--c: var(--series-3)"><i class="key"></i>Z</span>
+          </div>
+        </header>
+        <div class="chart-box">
+          <canvas id="chart" tabindex="0" role="img"
+            aria-label="กราฟความเร่งแกน X Y Z 60 จุดล่าสุด ใช้ปุ่มลูกศรซ้ายขวาเพื่อดูค่าแต่ละจุด หรือเปิดดูเป็นตารางด้านล่าง"></canvas>
+          <div id="chart-tip" class="tip" hidden>
+            <p id="tip-time" class="tip-time"></p>
+            <p style="--c: var(--series-1)"><i class="key"></i><b id="tip-x"></b><span>X</span></p>
+            <p style="--c: var(--series-2)"><i class="key"></i><b id="tip-y"></b><span>Y</span></p>
+            <p style="--c: var(--series-3)"><i class="key"></i><b id="tip-z"></b><span>Z</span></p>
+          </div>
+        </div>
+        <details id="table-view" class="table-view">
+          <summary>ดูเป็นตาราง</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เวลา</th><th>X</th><th>Y</th><th>Z</th></tr></thead>
+              <tbody id="chart-table"></tbody>
+            </table>
+          </div>
+        </details>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="12" cy="12" r="2"/></svg></span>
+          <div class="head-text"><h2>ความเอียง</h2><p class="head-sub">คำนวณจากความเร่ง</p></div>
+        </header>
+        <svg class="level" viewBox="-100 -100 200 200" aria-hidden="true">
+          <circle class="ring" r="80"/>
+          <circle class="ring-in" r="53.3"/>
+          <circle class="ring-in" r="26.7"/>
+          <path class="cross" d="M-80 0H80M0 -80V80"/>
+          <text x="3" y="-29">15°</text>
+          <text x="3" y="-56">30°</text>
+          <text x="3" y="-83">45°</text>
+          <g id="tilt-dot" class="tilt-dot missing">
+            <circle r="9"/>
+          </g>
+        </svg>
+        <dl class="tilt-read">
+          <div><dt>Roll</dt><dd id="roll">-</dd></div>
+          <div><dt>Pitch</dt><dd id="pitch">-</dd></div>
+        </dl>
+      </article>
     </section>
 
-    <section class="grid">
-      <div class="card">
-        <h2>LED</h2>
-        <div class="led-buttons">
+    <!-- แถว 3: LED + ข้อมูลอุปกรณ์ -->
+    <section class="row-bottom">
+      <article id="led-card" class="card led-card">
+        <header class="card-head">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span>
+          <div class="head-text"><h2>LED</h2><p class="head-sub" id="led-topic">@msg/led</p></div>
+        </header>
+        <div class="led-body">
+          <svg class="bulb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+          <div>
+            <p id="led-state" class="led-state">สถานะ: -</p>
+            <p id="led-msg" class="led-msg" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="seg">
           <button id="led-on" class="btn btn-on" type="button">ON</button>
           <button id="led-off" class="btn btn-off" type="button">OFF</button>
         </div>
-        <p id="led-state" class="led-state">สถานะ: -</p>
-        <p id="led-msg" class="led-msg" aria-live="polite"></p>
-      </div>
+      </article>
 
-      <div class="card">
-        <h2>ข้อมูล</h2>
+      <article class="card">
+        <header class="card-head">
+          <span class="ic-wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+          <div class="head-text"><h2>ข้อมูล</h2><p class="head-sub">การเชื่อมต่อ</p></div>
+        </header>
         <dl class="info">
-          <dt>โหมด</dt>
-          <dd><span id="mode" class="badge">-</span></dd>
-          <dt>ชื่ออุปกรณ์</dt>
-          <dd id="device">-</dd>
-          <dt>อัปเดตล่าสุด</dt>
-          <dd id="updated">-</dd>
+          <div><dt>โหมด</dt><dd><span id="mode" class="badge">-</span></dd></div>
+          <div><dt>ชื่ออุปกรณ์</dt><dd id="device">-</dd></div>
+          <div><dt>อัปเดตล่าสุด</dt><dd><span id="updated">-</span><span id="updated-ago" class="ago"></span></dd></div>
         </dl>
-      </div>
+      </article>
     </section>
   </main>
 

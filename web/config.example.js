@@ -10,7 +10,7 @@
 window.NETPIE_CONFIG = {
   clientId: 'YOUR_WEB_CLIENT_ID', // Client ID ของ device "web"
   token: 'YOUR_WEB_TOKEN',        // Token ของ device "web"
-  boardAlias: 'esp32',            // alias ของ device บอร์ด (ต้องอยู่ Device Group เดียวกับ web)
+  boardAlias: 'esp32',            // ชื่อ device ของบอร์ด (ต้องอยู่ Device Group เดียวกับ web)
   ledTopic: 'led',                // ส่งคำสั่ง LED ไปที่ topic @msg/led
   pollMs: 2000,                   // ดึงข้อมูลจาก shadow ทุกกี่มิลลิวินาที
   staleAfterSec: 30,              // shadow ไม่อัปเดตเกินกี่วินาที จึงถือว่าบอร์ด offline
