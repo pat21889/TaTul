@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaTul Dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>TaTul Dashboard</h1>
+    <div class="conn" role="status" aria-live="polite">
+      <span id="conn-dot" class="dot"></span>
+      <span id="conn-text">กำลังเชื่อมต่อ...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid metrics">
+      <div class="card metric">
+        <h2>อุณหภูมิ</h2>
+        <p class="value"><span id="temp">-</span><span class="unit">°C</span></p>
+      </div>
+      <div class="card metric">
+        <h2>ความชื้น</h2>
+        <p class="value"><span id="hum">-</span><span class="unit">%</span></p>
+      </div>
+      <div class="card metric">
+        <h2>แสง (ADC)</h2>
+        <p class="value"><span id="light">-</span><span class="unit">/4095</span></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>อุณหภูมิ 60 จุดล่าสุด (°C)</h2>
+      <canvas id="chart"></canvas>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>LED</h2>
+        <div class="led-buttons">
+          <button id="led-on" class="btn btn-on" type="button">ON</button>
+          <button id="led-off" class="btn btn-off" type="button">OFF</button>
+        </div>
+        <p id="led-state" class="led-state">สถานะ: -</p>
+        <p id="led-msg" class="led-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2>ข้อมูล</h2>
+        <dl class="info">
+          <dt>โหมด</dt>
+          <dd><span id="mode" class="badge">-</span></dd>
+          <dt>ชื่ออุปกรณ์</dt>
+          <dd id="device">-</dd>
+          <dt>อัปเดตล่าสุด</dt>
+          <dd id="updated">-</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <!-- config.js มี token (ไม่อยู่ใน git) ถ้าไม่มีไฟล์นี้ app.js จะทำงานต่อในโหมด MOCK -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
